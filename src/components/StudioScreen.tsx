@@ -62,6 +62,10 @@ import {
   sceneAnalysisToText,
   truncate,
 } from "../utils/format";
+import {
+  announceObjectAnalysis,
+  announceSceneAnalysis,
+} from "../utils/speech";
 import "./StudioScreen.css";
 
 type Notify = (
@@ -182,6 +186,19 @@ export function StudioScreen({
   const [objectRecordId, setObjectRecordId] = useState<string | null>(null);
   const [sceneRecordId, setSceneRecordId] = useState<string | null>(null);
   const revealTimerRef = useRef<number | null>(null);
+
+  // Anuncia em voz alta o nome e a descrição completa da análise
+  // assim que ela termina (ex.: "Mona Lisa" + descrição do objeto).
+  useEffect(() => {
+    if (objectState.status === "success") {
+      announceObjectAnalysis(objectState.result);
+    }
+  }, [objectState]);
+
+  useEffect(() => {
+    if (!scene || scene.state.status !== "success") return;
+    announceSceneAnalysis(scene.state.result);
+  }, [scene]);
 
   const closeReveal = useCallback(() => {
     if (revealTimerRef.current !== null) {
